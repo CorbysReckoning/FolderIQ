@@ -1,7 +1,6 @@
 import { memo } from 'react'
-import { Text } from '@fluentui/react-components'
-import { ChevronRightRegular, FolderRegular } from '@fluentui/react-icons'
-import { getFileIcon, OpenFolderRegular } from '../../utils/fileIcons'
+import { ChevronRightRegular } from '@fluentui/react-icons'
+import { renderNodeIcon } from '../../utils/fileIcons'
 import type { FileNode } from '../../types'
 import styles from './FileTree.module.css'
 
@@ -23,11 +22,6 @@ export const FileTreeNode = memo(function FileTreeNode({
   style,
 }: FileTreeNodeProps) {
   const isDirectory = node.kind === 'directory'
-  const Icon = isDirectory
-    ? node.isExpanded
-      ? OpenFolderRegular
-      : FolderRegular
-    : getFileIcon(node.extension ?? '')
 
   const handleClick = () => {
     if (isDirectory) {
@@ -53,10 +47,10 @@ export const FileTreeNode = memo(function FileTreeNode({
         />
       )}
       {!isDirectory && <span style={{ width: 16 }} />}
-      <Icon className={styles.icon} />
-      <Text className={styles.name} title={node.name}>{node.name}</Text>
+      {renderNodeIcon(node, styles.icon)}
+      <span className={styles.name} title={node.name}>{node.name}</span>
       {isDirectory && node.fileCount !== undefined && (
-        <Text className={styles.fileCount}>{node.fileCount}</Text>
+        <span className={styles.fileCount}>{node.fileCount}</span>
       )}
     </div>
   )

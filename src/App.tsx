@@ -100,7 +100,7 @@ function AppInner() {
     setRootHandle,
     setRootName,
     setFileTree,
-    setSelectedFile,
+    selectNode,
     setSearchQuery,
     setSearchResults,
     setIsSearching,
@@ -188,10 +188,10 @@ function AppInner() {
 
   const handleSelectResult = useCallback((result: SearchResult) => {
     if (result.file.kind === 'file') {
-      setSelectedFile(result.file)
+      selectNode(result.file)
       setSearchQuery('')
     }
-  }, [setSelectedFile, setSearchQuery])
+  }, [selectNode, setSearchQuery])
 
   const showSearchResults = searchQuery.trim().length > 0
 

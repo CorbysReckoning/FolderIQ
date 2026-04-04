@@ -2,7 +2,9 @@ import type { FileNode } from '../types'
 
 const ALLOWED_EXTENSIONS = new Set([
   'md', 'txt', 'pdf', 'docx', 'xlsx', 'pptx',
-  'png', 'jpg', 'jpeg', 'gif',
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg',
+  'csv', 'json', 'xml', 'yaml', 'yml', 'log',
+  'ts', 'tsx', 'js', 'jsx', 'css', 'html',
 ])
 
 export function isBrowserSupported(): boolean {
@@ -45,11 +47,13 @@ export async function readDirectory(
     } else {
       const extension = getExtension(name)
       if (!ALLOWED_EXTENSIONS.has(extension)) continue
+      const file = await (entry as FileSystemFileHandle).getFile()
       nodes.push({
         name,
         path,
         kind: 'file',
         extension,
+        lastModified: file.lastModified,
         handle: entry as FileSystemFileHandle,
       })
     }

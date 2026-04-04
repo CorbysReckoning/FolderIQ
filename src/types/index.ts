@@ -3,6 +3,7 @@ export interface FileNode {
   path: string;
   kind: 'file' | 'directory';
   extension?: string;
+  lastModified?: number;
   handle: FileSystemFileHandle | FileSystemDirectoryHandle;
   children?: FileNode[];
   fileCount?: number;

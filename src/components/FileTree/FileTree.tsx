@@ -25,7 +25,7 @@ function flattenTree(nodes: FileNode[], depth = 0): FlatNode[] {
 export function FileTree() {
   const fileTree = useAppStore((s) => s.fileTree)
   const selectedFile = useAppStore((s) => s.selectedFile)
-  const setSelectedFile = useAppStore((s) => s.setSelectedFile)
+  const selectNode = useAppStore((s) => s.selectNode)
   const toggleNodeExpanded = useAppStore((s) => s.toggleNodeExpanded)
 
   const flatNodes = useMemo(() => flattenTree(fileTree), [fileTree])
@@ -60,7 +60,7 @@ export function FileTree() {
               node={node}
               depth={depth}
               isSelected={selectedFile?.path === node.path}
-              onSelect={setSelectedFile}
+              onSelect={selectNode}
               onToggle={toggleNodeExpanded}
               style={{
                 position: 'absolute',

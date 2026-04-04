@@ -6,7 +6,7 @@ import { ClockRegular, CalendarRegular } from '@fluentui/react-icons'
 import { calculateReadTime, slugify } from '../../utils/markdown'
 import type { FileNode } from '../../types'
 import styles from './ContentViewer.module.css'
-import { useEffect, useState, useMemo, type ComponentProps, type ReactNode } from 'react'
+import { useMemo, type ComponentProps, type ReactNode } from 'react'
 
 interface MarkdownRendererProps {
   content: string
@@ -25,25 +25,14 @@ function extractTextContent(node: ReactNode): string {
 }
 
 export function MarkdownRenderer({ content, file }: MarkdownRendererProps) {
-  const [lastModified, setLastModified] = useState<string | null>(null)
   const readTime = calculateReadTime(content)
-
-  useEffect(() => {
-    if (file.kind === 'file') {
-      ;(file.handle as FileSystemFileHandle)
-        .getFile()
-        .then((f) => {
-          setLastModified(
-            new Date(f.lastModified).toLocaleDateString(undefined, {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })
-          )
-        })
-        .catch(() => null)
-    }
-  }, [file])
+  const lastModified = typeof file.lastModified === 'number'
+    ? new Date(file.lastModified).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    : null
 
   const headingComponents = useMemo(() => {
     const makeHeading = (level: 1 | 2 | 3 | 4 | 5 | 6) => {

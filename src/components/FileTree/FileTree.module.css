@@ -25,10 +25,11 @@
   padding: 3px 8px;
   cursor: pointer;
   border-radius: 4px;
-  min-height: 30px;
+  height: 30px;
   transition: background-color 150ms ease;
   color: var(--colorNeutralForeground1);
   font-size: 13px;
+  overflow: hidden;
 }
 
 .row:hover {
@@ -52,10 +53,13 @@
 }
 
 .name {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.2;
 }
 
 .fileCount {
