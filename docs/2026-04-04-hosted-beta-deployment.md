@@ -2,21 +2,24 @@
 
 ## Deployment Summary
 
-FolderIQ is ready to deploy as a static HTTPS web app.
+FolderIQ is ready to deploy to Vercel as a static HTTPS web app.
 
 - Build command: `npm run build`
 - Build output: `dist/`
-- Hosting model: static single-page app
+- Hosting model: Vercel-hosted static single-page app
 - Browser model: Chromium-first local folder access
 - HTTPS is required because FolderIQ uses the File System Access API
 
 ## Hosting Notes
 
-FolderIQ does not use client-side URL routing today, so no special SPA rewrite rule is required for first beta hosting.
+FolderIQ does not use client-side URL routing today, so no special SPA rewrite rule is required for the first beta.
 
-Recommended hosting characteristics:
+Vercel configuration is defined in [vercel.json](/Users/CorbyDixon/Development/FolderIQ/vercel.json).
 
-- Serve the `dist/` directory as static assets
+Recommended Vercel characteristics:
+
+- Build with `npm run build`
+- Publish the `dist/` directory
 - Use HTTPS only
 - Preserve the root path `/`
 - Do not add auth, proxying, or backend requirements for the beta
@@ -51,13 +54,16 @@ If a previously saved folder handle exists:
 - FolderIQ does not automatically prompt for permission on startup
 - If permission is no longer granted, the app shows a re-open prompt
 
-## Deploy Steps
+## Vercel Deploy Steps
 
 1. Install dependencies with `npm install`
-2. Run `npm run build`
-3. Upload or publish the contents of `dist/` to a static HTTPS host
-4. Open the hosted URL in Chrome or Edge
-5. Validate the smoke-test checklist below
+2. Import the repository into Vercel
+3. Confirm Vercel detects the project as a Vite app
+4. Confirm build command is `npm run build`
+5. Confirm output directory is `dist`
+6. Deploy to a preview or production environment over HTTPS
+7. Open the hosted URL in Chrome or Edge
+8. Validate the smoke-test checklist below
 
 ## Smoke-Test Checklist
 
@@ -97,6 +103,7 @@ Most recent checks completed locally:
 
 - `npm run build` passed
 - Production output includes the correct title, favicon reference, and metadata
+- Vercel deployment settings are explicitly defined in `vercel.json`
 
 ## Known Beta Notes
 
