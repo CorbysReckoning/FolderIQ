@@ -1,6 +1,7 @@
 import {
   Button,
   Input,
+  Spinner,
   Tooltip,
 } from '@fluentui/react-components'
 import {
@@ -23,6 +24,7 @@ export function Header({ onOpenFolder }: HeaderProps) {
   const isDarkMode = useAppStore((s) => s.isDarkMode)
   const setIsDarkMode = useAppStore((s) => s.setIsDarkMode)
   const rootHandle = useAppStore((s) => s.rootHandle)
+  const isSearching = useAppStore((s) => s.isSearching)
 
   return (
     <header className={styles.header}>
@@ -36,6 +38,7 @@ export function Header({ onOpenFolder }: HeaderProps) {
       <div className={styles.search}>
         <Input
           contentBefore={<SearchRegular />}
+          contentAfter={isSearching ? <Spinner size="extra-tiny" /> : undefined}
           placeholder={rootHandle ? 'Search files and content…' : 'Open a folder to search'}
           disabled={!rootHandle}
           value={searchQuery}

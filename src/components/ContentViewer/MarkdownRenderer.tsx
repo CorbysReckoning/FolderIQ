@@ -6,11 +6,22 @@ import { ClockRegular, CalendarRegular } from '@fluentui/react-icons'
 import { calculateReadTime, slugify } from '../../utils/markdown'
 import type { FileNode } from '../../types'
 import styles from './ContentViewer.module.css'
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState, useMemo, type ComponentProps, type ReactNode } from 'react'
 
 interface MarkdownRendererProps {
   content: string
   file: FileNode
+}
+
+function extractTextContent(node: ReactNode): string {
+  if (typeof node === 'string') return node
+  if (typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(extractTextContent).join('')
+  if (node && typeof node === 'object' && 'props' in node) {
+    const element = node as { props: { children?: ReactNode } }
+    return extractTextContent(element.props.children)
+  }
+  return ''
 }
 
 export function MarkdownRenderer({ content, file }: MarkdownRendererProps) {
@@ -34,24 +45,34 @@ export function MarkdownRenderer({ content, file }: MarkdownRendererProps) {
     }
   }, [file])
 
-  const headingComponent = (level: 1 | 2 | 3 | 4 | 5 | 6) => {
-    const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
-    return function Heading({ children, ...props }: ComponentProps<typeof Tag>) {
-      const text = typeof children === 'string' ? children : String(children)
-      const id = slugify(text)
-      const handleClick = () => {
-        const url = `${window.location.href.split('#')[0]}#${id}`
-        navigator.clipboard.writeText(url).catch(() => null)
+  const headingComponents = useMemo(() => {
+    const makeHeading = (level: 1 | 2 | 3 | 4 | 5 | 6) => {
+      const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+      return function Heading({ children, ...props }: ComponentProps<typeof Tag>) {
+        const text = extractTextContent(children)
+        const id = slugify(text)
+        const handleClick = () => {
+          const url = `${window.location.href.split('#')[0]}#${id}`
+          navigator.clipboard.writeText(url).catch(() => null)
+        }
+        return (
+          <Tag id={id} {...props}>
+            <a className={styles.headingAnchor} onClick={handleClick} href={`#${id}`}>
+              {children}
+            </a>
+          </Tag>
+        )
       }
-      return (
-        <Tag id={id} {...props}>
-          <a className={styles.headingAnchor} onClick={handleClick} href={`#${id}`}>
-            {children}
-          </a>
-        </Tag>
-      )
     }
-  }
+    return {
+      h1: makeHeading(1),
+      h2: makeHeading(2),
+      h3: makeHeading(3),
+      h4: makeHeading(4),
+      h5: makeHeading(5),
+      h6: makeHeading(6),
+    }
+  }, []) // empty deps — these are stable
 
   return (
     <div className={styles.articleWrapper}>
@@ -73,12 +94,7 @@ export function MarkdownRenderer({ content, file }: MarkdownRendererProps) {
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeHighlight as never]}
           components={{
-            h1: headingComponent(1),
-            h2: headingComponent(2),
-            h3: headingComponent(3),
-            h4: headingComponent(4),
-            h5: headingComponent(5),
-            h6: headingComponent(6),
+            ...headingComponents,
             a: ({ href, children, ...props }) => (
               <a
                 href={href}

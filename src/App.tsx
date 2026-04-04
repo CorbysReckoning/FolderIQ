@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useState } from 'react'
 import {
   FluentProvider,
   webLightTheme,
@@ -54,6 +54,19 @@ function UnsupportedBrowser() {
   )
 }
 
+function PermissionDeniedBanner({ onOpenFolder, onDismiss }: { onOpenFolder: () => void; onDismiss: () => void }) {
+  return (
+    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <Text size={200} style={{ color: tokens.colorNeutralForeground2 }}>
+        Your previously saved folder couldn't be accessed. Please re-open it.
+      </Text>
+      <Button size="small" appearance="primary" onClick={() => { onDismiss(); onOpenFolder() }}>
+        Re-open Folder
+      </Button>
+    </div>
+  )
+}
+
 function LoadingSkeleton() {
   return (
     <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -95,6 +108,8 @@ function AppInner() {
     reset,
   } = useAppStore()
 
+  const [savedFolderDenied, setSavedFolderDenied] = useState(false)
+
   const searchIndexRef = useRef<Awaited<ReturnType<typeof buildIndex>> | null>(null)
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -126,6 +141,8 @@ function AppInner() {
         const permission = await handle.requestPermission({ mode: 'read' })
         if (permission === 'granted') {
           await loadFolder(handle)
+        } else {
+          setSavedFolderDenied(true)
         }
       } catch {
         // silently ignore — user can re-pick
@@ -187,7 +204,11 @@ function AppInner() {
   return (
     <AppLayout
       header={<Header onOpenFolder={handleOpenFolder} />}
-      sidebar={isLoadingFolder ? <LoadingSkeleton /> : <FileTree />}
+      sidebar={
+        isLoadingFolder ? <LoadingSkeleton /> :
+        savedFolderDenied ? <PermissionDeniedBanner onOpenFolder={handleOpenFolder} onDismiss={() => setSavedFolderDenied(false)} /> :
+        <FileTree />
+      }
       content={content}
     />
   )
