@@ -37,7 +37,7 @@ export async function readDirectory(
         name,
         path,
         kind: 'directory',
-        handle: entry,
+        handle: entry as FileSystemDirectoryHandle,
         children,
         fileCount,
         isExpanded: false,
