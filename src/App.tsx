@@ -2,6 +2,7 @@ import { FluentProvider, webLightTheme } from '@fluentui/react-components'
 import { AppLayout } from './components/Layout/AppLayout'
 import { Header } from './components/Header/Header'
 import { FileTree } from './components/FileTree/FileTree'
+import { ContentViewer } from './components/ContentViewer/ContentViewer'
 
 function App() {
   const handleOpenFolder = () => {
@@ -13,7 +14,7 @@ function App() {
       <AppLayout
         header={<Header onOpenFolder={handleOpenFolder} />}
         sidebar={<FileTree />}
-        content={<div style={{ padding: 32 }}>Content</div>}
+        content={<ContentViewer onOpenFolder={handleOpenFolder} />}
       />
     </FluentProvider>
   )
