@@ -15,6 +15,7 @@ export function AppLayout({ header, sidebar, content }: AppLayoutProps) {
         <aside className={styles.sidebar}>{sidebar}</aside>
         <main className={styles.content}>{content}</main>
       </div>
+      <footer className={styles.footer}>As imagined by CorbysReckoning</footer>
     </div>
   )
 }

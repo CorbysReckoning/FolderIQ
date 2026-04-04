@@ -39,7 +39,7 @@ export function Header({ onOpenFolder }: HeaderProps) {
         <Input
           contentBefore={<SearchRegular />}
           contentAfter={isSearching ? <Spinner size="extra-tiny" /> : undefined}
-          placeholder={rootHandle ? 'Search files and content…' : 'Open a folder to search'}
+          placeholder={rootHandle ? 'Search files and content...' : 'Open a folder to search'}
           disabled={!rootHandle}
           value={searchQuery}
           onChange={(_, data) => setSearchQuery(data.value)}

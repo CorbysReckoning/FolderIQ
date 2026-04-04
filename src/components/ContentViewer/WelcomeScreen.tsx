@@ -9,33 +9,37 @@ import {
   FolderOpenRegular,
   BookRegular,
   SearchRegular,
-  CloudSyncRegular,
+  ShieldRegular,
 } from '@fluentui/react-icons'
 
 interface WelcomeScreenProps {
   onOpenFolder: () => void
+  notice?: {
+    tone: 'info' | 'error'
+    message: string
+  } | null
 }
 
 const steps = [
   {
-    icon: <CloudSyncRegular style={{ fontSize: 20 }} />,
-    text: 'Sync your Teams/SharePoint folder via the OneDrive desktop app',
-  },
-  {
     icon: <FolderOpenRegular style={{ fontSize: 20 }} />,
-    text: 'Click "Open Folder" above and select your synced Teams folder',
+    text: 'Choose a local folder you want to explore',
   },
   {
     icon: <BookRegular style={{ fontSize: 20 }} />,
-    text: "Browse your team's knowledge base in the file tree",
+    text: 'Browse markdown, docs, PDFs, images, and supporting files in one place',
   },
   {
     icon: <SearchRegular style={{ fontSize: 20 }} />,
     text: 'Search across all files and content instantly',
   },
+  {
+    icon: <ShieldRegular style={{ fontSize: 20 }} />,
+    text: 'Keep everything local in your browser with no uploads or cloud processing by FolderIQ',
+  },
 ]
 
-export function WelcomeScreen({ onOpenFolder }: WelcomeScreenProps) {
+export function WelcomeScreen({ onOpenFolder, notice }: WelcomeScreenProps) {
   return (
     <div
       style={{
@@ -54,7 +58,44 @@ export function WelcomeScreen({ onOpenFolder }: WelcomeScreenProps) {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <Title1>FolderIQ</Title1>
         <Text size={400} style={{ color: tokens.colorNeutralForeground2 }}>
-          Your team&apos;s knowledge, beautifully organized.
+          Open a local folder to start exploring. FolderIQ reads the folder you choose directly in your browser and keeps your files on your device.
+        </Text>
+      </div>
+
+      {notice && (
+        <div
+          style={{
+            width: '100%',
+            padding: '14px 16px',
+            borderRadius: 10,
+            textAlign: 'left',
+            background: notice.tone === 'error'
+              ? tokens.colorPaletteRedBackground1
+              : tokens.colorNeutralBackground2,
+            color: notice.tone === 'error'
+              ? tokens.colorPaletteRedForeground1
+              : tokens.colorNeutralForeground2,
+            border: `1px solid ${notice.tone === 'error'
+              ? tokens.colorPaletteRedBorder1
+              : tokens.colorNeutralStroke2}`,
+          }}
+        >
+          <Text>{notice.message}</Text>
+        </div>
+      )}
+
+      <div
+        style={{
+          width: '100%',
+          padding: '14px 16px',
+          borderRadius: 10,
+          textAlign: 'left',
+          background: tokens.colorNeutralBackground2,
+          border: `1px solid ${tokens.colorNeutralStroke2}`,
+        }}
+      >
+        <Text size={300} style={{ color: tokens.colorNeutralForeground1 }}>
+          Your files stay local. FolderIQ only reads the folder you explicitly choose in your browser. Nothing is uploaded or synced by FolderIQ.
         </Text>
       </div>
 
@@ -107,7 +148,7 @@ export function WelcomeScreen({ onOpenFolder }: WelcomeScreenProps) {
       </Button>
 
       <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-        Requires Chrome or Microsoft Edge (File System Access API)
+        Best experienced in Chrome or Edge.
       </Text>
     </div>
   )

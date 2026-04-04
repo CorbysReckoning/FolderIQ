@@ -43,3 +43,17 @@
   background-color: var(--colorBrandBackground2);
   border-radius: 3px;
 }
+
+.footer {
+  flex-shrink: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 14px;
+  border-top: 1px solid color-mix(in srgb, var(--colorNeutralStroke2) 72%, transparent);
+  background: color-mix(in srgb, var(--colorNeutralBackground2) 82%, transparent);
+  color: var(--colorNeutralForegroundDisabled);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}

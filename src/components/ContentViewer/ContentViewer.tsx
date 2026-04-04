@@ -14,6 +14,10 @@ import styles from './ContentViewer.module.css'
 
 interface ContentViewerProps {
   onOpenFolder: () => void
+  startupNotice?: {
+    tone: 'info' | 'error'
+    message: string
+  } | null
 }
 
 const TEXT_CONTENT_EXTENSIONS = new Set([
@@ -29,7 +33,7 @@ interface LoadState {
   fileSize: number | null
 }
 
-export function ContentViewer({ onOpenFolder }: ContentViewerProps) {
+export function ContentViewer({ onOpenFolder, startupNotice }: ContentViewerProps) {
   const rootHandle = useAppStore((s) => s.rootHandle)
   const rootName = useAppStore((s) => s.rootName)
   const fileTree = useAppStore((s) => s.fileTree)
@@ -147,7 +151,7 @@ export function ContentViewer({ onOpenFolder }: ContentViewerProps) {
   if (!rootHandle) {
     return (
       <div className={styles.viewer}>
-        <WelcomeScreen onOpenFolder={onOpenFolder} />
+        <WelcomeScreen onOpenFolder={onOpenFolder} notice={startupNotice} />
       </div>
     )
   }

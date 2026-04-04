@@ -58,10 +58,23 @@ function PermissionDeniedBanner({ onOpenFolder, onDismiss }: { onOpenFolder: () 
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <Text size={200} style={{ color: tokens.colorNeutralForeground2 }}>
-        Your previously saved folder couldn't be accessed. Please re-open it.
+        Folder access needs your permission again. Re-open the folder to continue browsing your local files.
       </Text>
       <Button size="small" appearance="primary" onClick={() => { onDismiss(); onOpenFolder() }}>
         Re-open Folder
+      </Button>
+    </div>
+  )
+}
+
+function FolderReadErrorBanner({ onOpenFolder }: { onOpenFolder: () => void }) {
+  return (
+    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <Text size={200} style={{ color: tokens.colorPaletteRedForeground1 }}>
+        FolderIQ couldn&apos;t read this folder completely. Try re-opening it, or choose a different local folder.
+      </Text>
+      <Button size="small" appearance="primary" onClick={onOpenFolder}>
+        Open Folder
       </Button>
     </div>
   )
@@ -71,7 +84,7 @@ function LoadingSkeleton() {
   return (
     <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <Text size={200} style={{ color: tokens.colorNeutralForeground3, paddingLeft: 8 }}>
-        Reading folder structure…
+        Reading folder structure...
       </Text>
       {Array.from({ length: 8 }).map((_, i) => (
         <div
@@ -109,43 +122,51 @@ function AppInner() {
   } = useAppStore()
 
   const [savedFolderDenied, setSavedFolderDenied] = useState(false)
+  const [folderReadError, setFolderReadError] = useState(false)
+  const [startupNotice, setStartupNotice] = useState<{ tone: 'info' | 'error'; message: string } | null>(null)
 
   const searchIndexRef = useRef<Awaited<ReturnType<typeof buildIndex>> | null>(null)
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const loadFolder = useCallback(async (handle: FileSystemDirectoryHandle) => {
     setIsLoadingFolder(true)
-    setRootHandle(handle)
-    setRootName(handle.name)
+    setSavedFolderDenied(false)
+    setFolderReadError(false)
 
     try {
       const tree = await readDirectory(handle)
-      // Expand root-level folders by default
       const expandedTree = tree.map((node) =>
         node.kind === 'directory' ? { ...node, isExpanded: true } : node
       )
+      setRootHandle(handle)
+      setRootName(handle.name)
       setFileTree(expandedTree)
       searchIndexRef.current = await buildIndex(tree)
+      setStartupNotice(null)
     } catch (err) {
       console.error('Failed to read folder:', err)
+      setFolderReadError(true)
+      throw err
     } finally {
       setIsLoadingFolder(false)
     }
   }, [setIsLoadingFolder, setRootHandle, setRootName, setFileTree])
 
-  // Restore persisted handle on load
   useEffect(() => {
     restoreHandle().then(async (handle) => {
       if (!handle) return
       try {
-        const permission = await handle.requestPermission({ mode: 'read' })
+        const permission = handle.queryPermission
+          ? await handle.queryPermission({ mode: 'read' })
+          : 'prompt'
+
         if (permission === 'granted') {
           await loadFolder(handle)
         } else {
           setSavedFolderDenied(true)
         }
       } catch {
-        // silently ignore — user can re-pick
+        // silently ignore - user can re-pick
       }
     }).catch(() => null)
   }, [loadFolder])
@@ -153,16 +174,25 @@ function AppInner() {
   const handleOpenFolder = useCallback(async () => {
     try {
       const handle = await pickFolder()
-      await persistHandle(handle)
       reset()
       await loadFolder(handle)
+      await persistHandle(handle)
     } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') return
+      if (err instanceof Error && err.name === 'AbortError') {
+        setStartupNotice({
+          tone: 'info',
+          message: "Folder selection canceled. Choose a local folder whenever you're ready.",
+        })
+        return
+      }
       console.error('Failed to open folder:', err)
+      setStartupNotice({
+        tone: 'error',
+        message: "FolderIQ couldn't read this folder completely. Try re-opening it, or choose a different local folder.",
+      })
     }
   }, [loadFolder, reset])
 
-  // Debounced search
   useEffect(() => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current)
 
@@ -198,7 +228,7 @@ function AppInner() {
   const content = showSearchResults ? (
     <SearchResults onSelectResult={handleSelectResult} />
   ) : (
-    <ContentViewer onOpenFolder={handleOpenFolder} />
+    <ContentViewer onOpenFolder={handleOpenFolder} startupNotice={startupNotice} />
   )
 
   return (
@@ -206,6 +236,7 @@ function AppInner() {
       header={<Header onOpenFolder={handleOpenFolder} />}
       sidebar={
         isLoadingFolder ? <LoadingSkeleton /> :
+        folderReadError ? <FolderReadErrorBanner onOpenFolder={handleOpenFolder} /> :
         savedFolderDenied ? <PermissionDeniedBanner onOpenFolder={handleOpenFolder} onDismiss={() => setSavedFolderDenied(false)} /> :
         <FileTree />
       }
